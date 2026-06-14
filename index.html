@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>吴俊锋·PHOTO · 摄影作品集</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@100;300;400;500;700&family=Inter:wght@100;200;300;400;500;600&display=swap" onload="this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@100;300;400;500;700&family=Inter:wght@100;200;300;400;500;600&display=swap"></noscript>
+<link rel="stylesheet" href="style.css?v=3">
+ <link rel="stylesheet" href="dome-gallery.css">
+<link rel="stylesheet" href="wallpaper.css?v=4">
+<script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<script src="https://unpkg.com/gsap@3.12.5/dist/gsap.min.js"></script>
+</head>
+<body>
+
+<!-- ===== Loading Screen ===== -->
+<div id="loading-screen">
+  <div class="loading-content">
+    <div class="loading-logo">
+      <img src="头像.JPG" alt="吴俊锋·PHOTO">
+    </div>
+    <p class="loading-tagline">以片刻，抵永恒</p>
+    <div class="loading-bar">
+      <div class="loading-bar-fill"></div>
+    </div>
+  </div>
+</div>
+
+<div class="pill-nav-container" id="pillNav">
+  <nav class="pill-nav" aria-label="Primary" style="--base:rgba(10,10,10,0.35);--pill-bg:rgba(255,255,255,0.04);--hover-text:#c4b096;--pill-text:rgba(255,255,255,0.5);">
+    <a class="pill-logo" href="#about" aria-label="Home">
+      <img src="头像.JPG" alt="吴俊锋·PHOTO">
+    </a>
+    <div class="pill-nav-items desktop-only">
+      <ul class="pill-list" role="menubar">
+        <li role="none"><a role="menuitem" href="#about" class="pill is-active" aria-label="关于"><span class="hover-circle"></span><span class="label-stack"><span class="pill-label">关于</span><span class="pill-label-hover">关于</span></span></a></li>
+        <li role="none"><a role="menuitem" href="#orbitshowcase" class="pill" aria-label="作品"><span class="hover-circle"></span><span class="label-stack"><span class="pill-label">作品</span><span class="pill-label-hover">作品</span></span></a></li>
+        <li role="none"><a role="menuitem" href="#profile" class="pill" aria-label="简介"><span class="hover-circle"></span><span class="label-stack"><span class="pill-label">简介</span><span class="pill-label-hover">简介</span></span></a></li>
+        <li role="none"><a role="menuitem" href="#journey" class="pill" aria-label="历程"><span class="hover-circle"></span><span class="label-stack"><span class="pill-label">历程</span><span class="pill-label-hover">历程</span></span></a></li>
+        <li role="none"><a role="menuitem" href="#footprint" class="pill" aria-label="相册"><span class="hover-circle"></span><span class="label-stack"><span class="pill-label">相册</span><span class="pill-label-hover">相册</span></span></a></li>
+        <li role="none"><a role="menuitem" href="#wallpapers" class="pill" aria-label="壁纸"><span class="hover-circle"></span><span class="label-stack"><span class="pill-label">壁纸</span><span class="pill-label-hover">壁纸</span></span></a></li>
+        <li role="none"><a role="menuitem" href="#contact" class="pill" aria-label="联系"><span class="hover-circle"></span><span class="label-stack"><span class="pill-label">联系</span><span class="pill-label-hover">联系</span></span></a></li>
+      </ul>
+    </div>
+    <button class="mobile-menu-button mobile-only" aria-label="Toggle menu">
+      <span class="hamburger-line"></span>
+      <span class="hamburger-line"></span>
+    </button>
+  </nav>
+  <div class="mobile-menu-popover mobile-only">
+    <ul class="mobile-menu-list">
+      <li><a href="#about" class="mobile-menu-link is-active">关于</a></li>
+      <li><a href="#orbitshowcase" class="mobile-menu-link">作品</a></li>
+      <li><a href="#profile" class="mobile-menu-link">简介</a></li>
+      <li><a href="#journey" class="mobile-menu-link">历程</a></li>
+      <li><a href="#footprint" class="mobile-menu-link">相册</a></li>
+      <li><a href="#wallpapers" class="mobile-menu-link">壁纸</a></li>
+      <li><a href="#contact" class="mobile-menu-link">联系</a></li>
+    </ul>
+  </div>
+</div>
+
+ <div id="scroll-progress"></div>
+ 
+ <div id="section-nav">
+  <a href="#about" class="section-dot" data-section="about"><span class="dot-tooltip">首页</span></a>
+  <a href="#orbitshowcase" class="section-dot" data-section="orbitshowcase"><span class="dot-tooltip">作品</span></a>
+  <a href="#profile" class="section-dot" data-section="profile"><span class="dot-tooltip">简介</span></a>
+  <a href="#journey" class="section-dot" data-section="journey"><span class="dot-tooltip">摄影历程</span></a>
+  <a href="#footprint" class="section-dot" data-section="footprint"><span class="dot-tooltip">摄影相册</span></a>
+  <a href="#wallpapers" class="section-dot" data-section="wallpapers"><span class="dot-tooltip">壁纸</span></a>
+  <a href="#contact" class="section-dot" data-section="contact"><span class="dot-tooltip">联系我</span></a>
+</div>
+
+<main id="main-content">
+
+  <!-- ===== 模块一：个人简介/Hero ===== -->
+ <section id="about" class="section hero-section">
+    <div class="section-header reveal">
+      <span class="section-number">01</span>
+      <h2 class="section-title" style="display:none">个人简介</h2>
+    </div>
+   <div class="hero-bg" id="hero-bg">
+     <video class="hero-video" autoplay muted loop playsinline poster="城市风光/IMG_4603.JPG">
+     <source src="1234.mp4" type="video/mp4">
+    </video>
+  </div>
+    <audio id="bg-music" src="bg-music.mp3" preload="auto"></audio>
+    <div class="hero-overlay"></div>
+  <div class="hero-blur-mask"></div>
+    <!-- 取景框四角 -->
+    <div class="vf-corner vf-tl"></div>
+    <div class="vf-corner vf-tr"></div>
+    <div class="vf-corner vf-bl"></div>
+    <div class="vf-corner vf-br"></div>
+     <!-- 浮动光尘 -->
+    <canvas class="hero-particles" id="heroParticles"></canvas>
+  <div class="hero-credit">WU JUNFENG</div>
+
+    <div class="section-content hero-content">
+      <div class="hero-text reveal">
+        <h1 class="hero-title reveal reveal-delay-2">PHOTOGRAPHY</h1>
+        <p class="hero-subtitle reveal reveal-delay-3">Through the lens, beyond the frame.</p>
+        <div class="hero-actions reveal reveal-delay-4">
+          <a href="#journey" class="btn-outline">Explore Portfolio</a>
+        </div>
+      </div>
+      <button class="hero-mute-btn" id="hero-mute-btn" aria-label="切换声音">
+     <svg class="mute-icon-on" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+        <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+      </svg>
+      <svg class="mute-icon-off" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:none">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+        <line x1="23" y1="9" x2="17" y2="15"/>
+        <line x1="17" y1="9" x2="23" y2="15"/>
+      </svg>
+    </button>
+    </div>
+
+    <div class="hero-stats">
+      <div class="stat-item" data-delay="600">
+        <div class="stat-num-wrap">
+          <span class="stat-num" data-target="80000">0</span>
+          <span class="stat-suffix">+</span>
+        </div>
+        <span class="stat-label">摄影快门</span>
+      </div>
+      <div class="stat-item" data-delay="750">
+        <div class="stat-num-wrap">
+          <span class="stat-num" data-target="5">0</span>
+          <span class="stat-suffix">+</span>
+        </div>
+        <span class="stat-label">摄影年份</span>
+      </div>
+      <div class="stat-item" data-delay="900">
+        <div class="stat-num-wrap">
+          <span class="stat-num" data-target="200">0</span>
+          <span class="stat-suffix">+</span>
+        </div>
+        <span class="stat-label">精选作品</span>
+      </div>
+    </div>
+
+    <div class="scroll-indicator">
+      <span class="scroll-text">向下滚动</span>
+      <div class="scroll-line"></div>
+    </div>
+  </section>
+
+  <div class="profile-tagline">
+    <span class="tagline-l">EVERY PHOTOGRAPH TELLS A STORY</span>
+    <span class="tagline-r">EVERY MOMENT DESERVES TO BE REMEMBERED</span>
+  </div>
+
+  <!-- ===== 模块一(续)：个人简介 ===== -->
+  <section id="orbitshowcase" class="section orbit-showcase-section">
+    <div class="section-header reveal">
+      <span class="section-number">✦</span>
+      <h2 class="section-title">精选作品</h2>
+      <p class="section-desc">镜头下的光影轨迹</p>
+    </div>
+    <div class="section-content orbit-wrapper">
+      <div id="orbit-canvas" class="orbit-canvas"></div>
+    </div>
+  </section>
+  <!-- ===== /轨道画廊 ===== -->
+  <!-- ===== /轨道画廊 ===== -->
+
+  <section id="profile" class="section profile-section">
+    <div class="section-header reveal">
+      <h2 class="section-title">个人简介</h2>
+      <p class="section-desc">用镜头与世界对话</p>
+    </div>
+    <div class="section-content">
+      <div class="profile-layout">
+        <div class="profile-avatar-col reveal reveal-delay-1">
+          <div class="avatar-ellipse-perspective">
+            <div class="avatar-ellipse">
+              <div class="avatar-ellipse-ring"></div>
+              <div class="avatar-ellipse-inner">
+                <img src="头像.JPG" alt="吴俊锋·PHOTO">
+                <div class="avatar-shine"></div>
+              </div>
+            </div>
+          </div>
+          <div class="avatar-ellipse-name">吴俊锋·PHOTO</div>
+        </div>
+        <div class="profile-text reveal reveal-delay-2" id="profile-text"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 模块二：摄影时间线 ===== -->
+  <section id="journey" class="section">
+    <div class="section-header reveal">
+      <span class="section-number">02</span>
+      <h2 class="section-title">摄影历程</h2>
+      <p class="section-desc">从第一次按下快门开始的成长轨迹</p>
+    </div>
+    <div class="section-content">
+      <div class="timeline" id="timeline"></div>
+    </div>
+  </section>
+
+  <!-- ===== 模块三：摄影相册(沉浸3D) ===== -->
+  <section id="footprint" class="section">
+    <div class="section-header reveal">
+      <span class="section-number">03</span>
+      <h2 class="section-title">摄影相册</h2>
+      <p class="section-desc">指尖转动 · 沉浸浏览</p>
+    </div>
+    <div class="section-content">
+      <div class="category-tabs" id="category-tabs"></div>
+      <div class="dome-gallery-wrapper" id="footprint-grid"></div>
+    </div>
+  </section>
+
+
+  <!-- ===== 模块四：壁纸 ===== -->
+  <section id="wallpapers" class="section wallpaper-section">
+    <div class="section-header reveal">
+      <span class="section-number">04</span>
+      <h2 class="section-title">关于壁纸</h2>
+      <p class="section-desc">精选壁纸 · 挑选你喜欢的壁纸，点击下载保存到本地</p>
+    </div>
+    <div class="section-content">
+      <div class="wp-tabs" id="wp-tabs">
+        <button class="wp-tab is-active" data-type="phone">iPhone 壁纸</button>
+        <button class="wp-tab" data-type="mac">Mac 壁纸</button>
+      </div>
+      <div class="wp-browser">
+        <div class="wp-browser-inner">
+          <button class="wp-nav wp-prev" id="wp-prev">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><path d="M15 18l-6-6 6-6"/></svg>
+          </button>
+          <div class="wp-viewport" id="wp-viewport">
+            <div class="wp-track" id="wp-track"></div>
+          </div>
+          <button class="wp-nav wp-next" id="wp-next">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><path d="M9 18l6-6-6-6"/></svg>
+          </button>
+        </div>
+        <div class="wp-info reveal reveal-delay-2">
+          <span class="wp-counter" id="wp-counter">1 / 34</span>
+          <button class="btn-outline" id="wp-download">下载原图</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ===== 模块五：联系我 ===== -->
+  <section id="contact" class="section contact-section">
+    <div class="section-header reveal">
+      <span class="section-number">05</span>
+      <h2 class="section-title">联系我</h2>
+      <p class="section-desc">期待与您交流摄影心得</p>
+    </div>
+    <div class="section-content">
+      <div class="contact-grid" id="contact-grid"></div>
+    </div>
+  </section>
+
+
+</main>
+
+<!-- ===== Footer ===== -->
+<footer id="site-footer">
+  <div class="footer-divider"></div>
+  <div class="footer-content">
+    <p class="footer-copy">&copy; 2026 吴俊锋 &middot; 以片刻，抵永恒</p>
+    <div class="footer-links">
+      <a href="#" class="footer-link" aria-label="相机">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+          <circle cx="12" cy="13" r="4"/>
+        </svg>
+      </a>
+    </div>
+  </div>
+</footer>
+
+<script src="OrbitGallery.js"></script>
+<script src="script.js"></script>
+<script src="wallpaper.js?v=4"></script>
+<script type="text/babel">
+const { useRef, useState, useEffect } = React;
+
+// ── TiltedCard 组件（移植自 React Bits，手动弹簧物理） ────
+function TiltedCard(props) {
+  const {
+    imageSrc,
+    altText = 'Tilted card image',
+    captionText = '',
+    containerHeight = '100%',
+    containerWidth = '100%',
+    imageHeight = '100%',
+    imageWidth = '100%',
+    scaleOnHover = 1.1,
+    rotateAmplitude = 14,
+    showMobileWarning = false,
+    showTooltip = false,
+  } = props;
+
+  const ref = useRef(null);
+  const [lastY, setLastY] = useState(0);
+
+  const sprX = useRef({ v:0, pos:0, target:0 });
+  const sprY = useRef({ v:0, pos:0, target:0 });
+  const sprS = useRef({ v:0, pos:1, target:1 });
+  const sprTx = useRef({ v:0, pos:0, target:0 });
+  const sprTy = useRef({ v:0, pos:0, target:0 });
+  const sprO = useRef({ v:0, pos:0, target:0 });
+  const sprFR = useRef({ v:0, pos:0, target:0 });
+  const raf = useRef(null);
+
+  useEffect(() => {
+    const K = 100, D = 30, M = 2;
+    const DT = 0.016;
+    function tick(s, k, d, m) {
+      const acc = (-(k||K) * (s.pos - s.target) - (d||D) * s.v) / (m||M);
+      s.v += acc * DT;
+      s.pos += s.v * DT;
+    }
+    function loop() {
+      tick(sprX.current);
+      tick(sprY.current);
+      tick(sprS.current);
+      tick(sprTx.current);
+      tick(sprTy.current);
+      tick(sprO.current);
+      tick(sprFR.current, 350, 30, 1);
+      if (ref.current) {
+        const inner = ref.current.querySelector('.tilted-card-inner');
+        if (inner) inner.style.transform = `rotateX(${sprX.current.pos}deg) rotateY(${sprY.current.pos}deg) scale(${sprS.current.pos})`;
+        const cap = ref.current.querySelector('.tilted-card-caption');
+        if (cap) {
+          cap.style.left = sprTx.current.pos + 'px';
+          cap.style.top = sprTy.current.pos + 'px';
+          cap.style.opacity = sprO.current.pos;
+          cap.style.transform = `rotate(${sprFR.current.pos}deg)`;
+        }
+      }
+      raf.current = requestAnimationFrame(loop);
+    }
+    raf.current = requestAnimationFrame(loop);
+    return () => cancelAnimationFrame(raf.current);
+  }, []);
+
+  function onMouseMove(e) {
+    if (!ref.current) return;
+    const r = ref.current.getBoundingClientRect();
+    const ox = e.clientX - r.left - r.width/2;
+    const oy = e.clientY - r.top - r.height/2;
+    sprX.current.target = (oy / (r.height/2)) * -rotateAmplitude;
+    sprY.current.target = (ox / (r.width/2)) * rotateAmplitude;
+    sprTx.current.target = e.clientX - r.left;
+    sprTy.current.target = e.clientY - r.top;
+    const vy = oy - lastY;
+    sprFR.current.target = -vy * 0.6;
+    setLastY(oy);
+  }
+
+  function onMouseEnter() {
+    sprS.current.target = scaleOnHover;
+    sprO.current.target = 1;
+  }
+
+  function onMouseLeave() {
+    sprS.current.target = 1;
+    sprO.current.target = 0;
+    sprX.current.target = 0;
+    sprY.current.target = 0;
+    sprFR.current.target = 0;
+  }
+
+  function onImgLoad(e) {
+    const img = e.target;
+    const mount = img.closest('.tl-react-mount');
+    if (mount && img.naturalHeight > img.naturalWidth * 1.2) {
+      mount.classList.add('tl-img-portrait');
+    }
+  }
+
+  function onImgClick() {
+    document.dispatchEvent(new CustomEvent('dome-image-click', {
+      detail: { src: imageSrc, images: [imageSrc] }
+    }));
+  }
+
+  return (
+    <figure
+      ref={ref}
+      className="tilted-card-figure"
+      style={{ height: containerHeight, width: containerWidth }}
+      onMouseMove={onMouseMove}
+      onMouseEnter={onMouseEnter}
+      onMouseLeave={onMouseLeave}
+    >
+      {showMobileWarning && (
+        <div className="tilted-card-mobile-alert">This effect is not optimized for mobile. Check on desktop.</div>
+      )}
+      <div className="tilted-card-inner" style={{ width: imageWidth, height: imageHeight }}>
+        <img
+          src={imageSrc}
+          alt={altText}
+          className="tilted-card-img"
+          style={{ width: imageWidth, height: imageHeight }}
+          onLoad={onImgLoad}
+          onClick={onImgClick}
+        />
+      </div>
+      {showTooltip && (
+        <figcaption className="tilted-card-caption">{captionText}</figcaption>
+      )}
+    </figure>
+  );
+}
+
+// ── 挂载函数 ─────────────────────────────────────────────
+window.__mountTiltedCards = function () {
+  document.querySelectorAll('.tl-react-mount').forEach(mount => {
+    const root = ReactDOM.createRoot(mount);
+    root.render(
+      <TiltedCard
+        imageSrc={mount.dataset.src}
+        altText={mount.dataset.caption || ''}
+        captionText={mount.dataset.caption || ''}
+        containerHeight="100%"
+        containerWidth="100%"
+        imageWidth="100%"
+        imageHeight="100%"
+        showMobileWarning={false}
+        showTooltip={false}
+        rotateAmplitude={14}
+        scaleOnHover={1.1}
+      />
+    );
+  });
+};
+
+// 如果 Babel 处理时 .tl-react-mount 已经存在，直接挂载
+if (document.querySelector('.tl-react-mount')) {
+  setTimeout(window.__mountTiltedCards, 50);
+}
+</script>
+
+<div id="lightbox" class="lightbox">
+  <button class="lightbox-close" id="lightbox-close">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><path d="M18 6L6 18M6 6l12 12"/></svg>
+  </button>
+  <button class="lightbox-nav lightbox-prev" id="lightbox-prev">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><path d="M15 18l-6-6 6-6"/></svg>
+  </button>
+  <button class="lightbox-nav lightbox-next" id="lightbox-next">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><path d="M9 18l6-6-6-6"/></svg>
+  </button>
+  <div class="lightbox-content">
+    <img id="lightbox-img" src="" alt="">
+    <div class="lightbox-caption" id="lightbox-caption"></div>
+  </div>
+</div>
+
+ <!-- Section Transition Overlay -->
+</body>
+</html>

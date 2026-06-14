@@ -1,0 +1,23 @@
+# macOS
+.DS_Store
+
+# Media files
+*.mp3
+*.mp4
+
+# Backup files
+index.new.html
+
+# CDN library caches (downloaded locally via download link / 404 page)
+ogl.mjs
+ogl.min.js
+
+# Image directories (managed separately, too large for git)
+/城市风光/
+/自然风光/
+/自然风光1/
+/人文纪事/
+/建筑摄影/
+/生活记录/
+/壁纸1/
+/壁纸2/
