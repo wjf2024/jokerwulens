@@ -28,6 +28,7 @@ var MAC_WALLPAPERS = [];
 var WALLPAPERS = PHONE_WALLPAPERS;
 var WP_TOTAL = WALLPAPERS.length;
 var WP_CURRENT = 0;
+var IS_MOBILE = window.innerWidth <= 768;
 
 // ── 主逻辑 ───────────────────────────────────────────────
 (function() {
@@ -105,29 +106,38 @@ var WP_CURRENT = 0;
         var item = items[i];
         var slide = document.createElement('div');
         slide.className = 'wp-slide' + (i === 1 ? ' active' : '');
+        if (item.type === 'mac') slide.className += ' wp-slide-mac';
         var card = document.createElement('div');
         card.className = 'wp-card';
         // 手机框 / MacBook 框
         var frame = document.createElement('div');
         frame.className = item.type === 'mac' ? 'wp-mac-frame' : 'wp-phone-frame';
         var frameImg = document.createElement('img');
-        frameImg.loading = 'lazy';
+        frameImg.loading = IS_MOBILE ? 'eager' : 'lazy';
         frameImg.alt = '壁纸预览';
         frameImg.style.cssText = 'opacity:0;transition:opacity 0.4s ease';
         frameImg.onload = function() { this.style.opacity = '1'; };
-        frameImg.onerror = function() { this.style.opacity = '0.3'; };
-        frameImg.src = item.embedded;
+        frameImg.onerror = function() { this.style.opacity = '0.6'; this.style.filter = 'grayscale(0.8)'; };
+        /* mobile: mac壁纸用压缩图 */
+        var embedSrc = item.embedded;
+        if (IS_MOBILE && item.type === 'mac') {
+          embedSrc = embedSrc.replace('嵌入/', '嵌入-mobile/');
+        }
+        frameImg.src = embedSrc;
         frame.appendChild(frameImg);
         card.appendChild(frame);
+        var wrapper = document.createElement('div');
+        wrapper.className = 'wp-original-wrapper';
         var fullImg = document.createElement('img');
         fullImg.className = 'wp-original-img';
-        fullImg.loading = 'lazy';
+        fullImg.loading = IS_MOBILE ? 'eager' : 'lazy';
         fullImg.alt = '壁纸原图';
         fullImg.style.cssText = 'opacity:0;transition:opacity 0.4s ease 0.1s';
         fullImg.onload = function() { this.style.opacity = '1'; };
-        fullImg.onerror = function() { this.style.opacity = '0.3'; };
+        fullImg.onerror = function() { this.style.opacity = '0.6'; this.style.filter = 'grayscale(0.8)'; };
         fullImg.src = item.original;
-        card.appendChild(fullImg);
+        wrapper.appendChild(fullImg);
+        card.appendChild(wrapper);
         slide.appendChild(card);
         track.appendChild(slide);
       }
@@ -213,9 +223,11 @@ var WP_CURRENT = 0;
     // ── 拖拽 ─────────────────────────────────────────────
     var isDragging = false;
     var dragStartX = 0;
+    var dragStartY = 0;
     var dragStartOffset = 0;
 
-    function startDrag(clientX) {
+    function startDrag(clientX, clientY) {
+      dragStartY = clientY || 0;
       isDragging = true;
       dragStartX = clientX;
       var tr = getComputedStyle(track).transform;
@@ -228,13 +240,13 @@ var WP_CURRENT = 0;
       document.body.style.userSelect = 'none';
     }
 
-    function moveDrag(clientX) {
+    function moveDrag(clientX, clientY) {
       if (!isDragging) return;
       var deltaX = clientX - dragStartX;
       track.style.transform = 'translateX(' + (dragStartOffset + deltaX) + 'px)';
     }
 
-    function endDrag(clientX) {
+    function endDrag(clientX, clientY) {
       if (!isDragging) return;
       isDragging = false;
       track.style.cursor = '';
@@ -253,24 +265,24 @@ var WP_CURRENT = 0;
 
     var dragContainer = document.querySelector('.wp-browser') || track;
     dragContainer.addEventListener('touchstart', function(e) {
-      startDrag(e.touches[0].clientX);
+      startDrag(e.touches[0].clientX, e.touches[0].clientY);
     }, { passive: true });
     dragContainer.addEventListener('touchmove', function(e) {
       if (isDragging) e.preventDefault();
-      moveDrag(e.touches[0].clientX);
+      moveDrag(e.touches[0].clientX, e.touches[0].clientY);
     }, { passive: false });
     dragContainer.addEventListener('touchend', function(e) {
-      endDrag(e.changedTouches[0].clientX);
+      endDrag(e.changedTouches[0].clientX, e.changedTouches[0].clientY);
     }, { passive: true });
     dragContainer.addEventListener('mousedown', function(e) {
-      startDrag(e.clientX);
+      startDrag(e.clientX, e.clientY);
       e.preventDefault();
     });
     document.addEventListener('mousemove', function(e) {
-      if (isDragging) { e.preventDefault(); moveDrag(e.clientX); }
+      if (isDragging) { e.preventDefault(); moveDrag(e.clientX, e.clientY); }
     });
     document.addEventListener('mouseup', function(e) {
-      if (isDragging) endDrag(e.clientX);
+      if (isDragging) endDrag(e.clientX, e.clientY);
     });
 
     // ── 按钮事件 ──────────────────────────────────────────
@@ -296,9 +308,17 @@ var WP_CURRENT = 0;
     }
 
 
-    // ── 原图点击放大预览 ──────────────────────────────────
+    // ── 壁纸点击放大预览（嵌入图 + 原图） ────────────────
     document.querySelector('.wp-browser')?.addEventListener('click', function(e) {
       var img = e.target.closest('.wp-original-img');
+      // 点击嵌入预览图（手机壳 / MacBook框）也进入 lightbox
+      if (!img) {
+        var el = e.target;
+        if (el.tagName === 'IMG') {
+          el = el.closest('.wp-phone-frame, .wp-mac-frame');
+          if (el) img = e.target;
+        }
+      }
       if (!img || !img.src) return;
       var base = window.location.origin;
       var allOriginals = WALLPAPERS.map(function(w) {
@@ -341,6 +361,6 @@ var WP_CURRENT = 0;
     window.__wpBrowserInitialized = true;
     console.log('[壁纸] 初始化完成');
   } catch (e) {
-    console.error('[壁纸] 初始化失败:', e.message, e.stack);
+   console.error('[壁纸] 初始化失败:', e.message, e.stack);
   }
 })();

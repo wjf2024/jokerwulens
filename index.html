@@ -6,11 +6,13 @@
 <title>吴俊锋·PHOTO · 摄影作品集</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Zhi+Mang+Xing&amp;display=swap" onload="this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zhi+Mang+Xing&amp;display=swap"></noscript>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@100;300;400;500;700&family=Inter:wght@100;200;300;400;500;600&display=swap" onload="this.rel='stylesheet'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@100;300;400;500;700&family=Inter:wght@100;200;300;400;500;600&display=swap"></noscript>
-<link rel="stylesheet" href="style.css?v=3">
- <link rel="stylesheet" href="dome-gallery.css">
-<link rel="stylesheet" href="wallpaper.css?v=4">
+<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="dome-gallery.css">
+<link rel="stylesheet" href="wallpaper.css?v=9">
 <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
 <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
 <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
@@ -110,8 +112,16 @@
           <a href="#journey" class="btn-outline">Explore Portfolio</a>
         </div>
       </div>
-      <button class="hero-mute-btn" id="hero-mute-btn" aria-label="切换声音">
-     <svg class="mute-icon-on" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<button class="hero-mute-btn" id="hero-mute-btn" aria-label="切换声音">
+    <!-- 手写提示：打开声音观看效果更佳 -->
+    <div class="hero-mute-hint" id="hero-mute-hint">
+      <span class="hint-text">打开声音观看效果更佳</span>
+      <svg class="hint-arrow" width="120" height="40" viewBox="0 -15 120 55" fill="none">
+        <path class="hint-arrow-line" d="M3,22 Q59.5,-38 98,22" stroke="currentColor" stroke-width="1.5" stroke-dasharray="5,4" stroke-linecap="round"/>
+        <path class="hint-arrow-head" d="M90,18 L98,22 L90,26" transform="rotate(40, 98, 22)" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <svg class="mute-icon-on" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
         <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
         <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
         <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
@@ -288,8 +298,8 @@
 </footer>
 
 <script src="OrbitGallery.js"></script>
-<script src="script.js"></script>
-<script src="wallpaper.js?v=4"></script>
+<script src="script.js?v=6"></script>
+<script src="wallpaper.js?v=8"></script>
 <script type="text/babel">
 const { useRef, useState, useEffect } = React;
 
@@ -439,7 +449,7 @@ window.__mountTiltedCards = function () {
         imageHeight="100%"
         showMobileWarning={false}
         showTooltip={false}
-        rotateAmplitude={14}
+        rotateAmplitude={window.innerWidth <= 768 ? 0 : 14}
         scaleOnHover={1.1}
       />
     );

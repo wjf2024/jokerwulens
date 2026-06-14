@@ -162,6 +162,17 @@ class OrbitGallery {
         ? this.opts.radius * scale
         : this.opts.radiusY * scale;
       this._itemSize = this.opts.itemSize * Math.max(scale, 0.5);
+      // Mobile safety: prevent orbit overflow on small screens (w < 600 only)
+      if (w < 600) {
+        const safeRadius = Math.min(w, h) * 0.5 * 0.88;
+        const orbitExtent = Math.max(this._rx, this._ry) + this._itemSize * 0.55;
+        if (orbitExtent > safeRadius) {
+          const shrink = safeRadius / orbitExtent;
+          this._rx *= shrink;
+          this._ry *= shrink;
+          this._itemSize *= shrink;
+        }
+      }
     } else {
       this._rx = this.opts.shape === 'circle' ? this.opts.radius : this.opts.radiusX;
       this._ry = this.opts.shape === 'circle' ? this.opts.radius : this.opts.radiusY;

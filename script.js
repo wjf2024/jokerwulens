@@ -126,8 +126,30 @@ function initHeroBg() {
     if (bgMusic) { bgMusic.pause(); bgMusic.currentTime = 0; }
     
     setTimeout(function() { muteBtn.classList.add('visible'); }, 1000);
+    // 同步显示喇叭提示
+    var muteHint = document.getElementById('hero-mute-hint');
+    if (muteHint) {
+      setTimeout(function() { muteHint.classList.add('visible'); }, 1200);
+    }
     
     muteBtn.addEventListener('click', function() {
+      // 切换箭头方向后再隐藏提示
+      if (muteHint) {
+        const arrow = muteHint.querySelector('.hint-arrow');
+        if (arrow) {
+          // 静音时箭头反向（提示点击打开声音）
+          // 开声音时箭头恢复正向
+          if (muteBtn.dataset.muted === 'true') {
+            arrow.classList.remove('reversed');
+          } else {
+            arrow.classList.add('reversed');
+          }
+        }
+        // 短暂停留让用户看到方向变化
+        setTimeout(function() {
+          muteHint.classList.remove('visible');
+        }, 500);
+      }
       if (muteBtn.dataset.muted === 'true') {
         muteBtn.dataset.muted = 'false';
         video.muted = false;
@@ -354,17 +376,41 @@ function startCounters() {
 }
 
 // ── 渲染：时间线 ──────────────────────────────────────────
-function renderTimeline(entries) {
+function renderTimeline(entries, showAll) {
   const container = $('#timeline');
   if (!container || !entries.length) return;
-  container.innerHTML = entries.map((entry, i) => {
-   const imgLeft = i % 2 === 0;
-   const imgHtml = entry.img
-      ? `<div class="tl-react-mount" data-src="${encodeURI(entry.img)}" data-caption="${(entry.title || entry.date).replace(/"/g, '&quot;')}"></div>`
+  // 手机端折叠：只显示前4张
+  var isMobile = window.innerWidth <= 768;
+  if (isMobile && !showAll && entries.length > 4) {
+    var html = '';
+    for (var i = 0; i < 4; i++) {
+      var entry = entries[i];
+      var imgLeft = i % 2 === 0;
+      var imgHtml = entry.img
+        ? '<div class="tl-react-mount" data-src="' + encodeURI(entry.img) + '" data-caption="' + (entry.title || entry.date).replace(/"/g, '&quot;') + '"></div>'
+        : '';
+      var textHtml = '<div class="tl-text">' + (entry.title ? '<div class="tl-title">' + entry.title + '</div>' : '') + (entry.date ? '<div class="tl-date">' + entry.date + '</div>' : '<div class="tl-date tl-date-story">摄影故事</div>') + (entry.equip ? '<div class="tl-equip">' + entry.equip + '</div>' : '') + (entry.momentStory ? '<div class="tl-moment-label">那时我的故事</div><div class="tl-moment-story">' + entry.momentStory + '</div>' : '') + (entry.params ? '<div class="tl-params">' + entry.params + '</div>' : '') + '</div>';
+      var imageHtml = '<div class="tl-image">' + imgHtml + '</div>';
+      html += '<div class="tl-item reveal ' + (imgLeft ? 'tl-img-left' : 'tl-text-left') + '" data-idx="' + i + '">' + (imgLeft ? imageHtml : textHtml) + (imgLeft ? textHtml : imageHtml) + '</div>';
+    }
+    html += '<div class="tl-more-wrap"><button class="tl-more-btn" id="tl-more-btn">展开全部旅程</button></div>';
+    container.innerHTML = html;
+    document.getElementById('tl-more-btn')?.addEventListener('click', function() {
+      renderTimeline(entries, true);
+    });
+    // 挂载倾斜照片组件（前4张）
+    window.__mountTiltedCards?.();
+    return;
+  }
+  // 全部显示
+  container.innerHTML = entries.map(function(entry, i) {
+   var imgLeft = i % 2 === 0;
+   var imgHtml = entry.img
+      ? '<div class="tl-react-mount" data-src="' + encodeURI(entry.img) + '" data-caption="' + (entry.title || entry.date).replace(/"/g, '&quot;') + '"></div>'
      : '';
-   const textHtml = `<div class="tl-text">${entry.title ? `<div class="tl-title">${entry.title}</div>` : ''}${entry.date ? `<div class="tl-date">${entry.date}</div>` : '<div class="tl-date tl-date-story">摄影故事</div>'}${entry.equip ? `<div class="tl-equip">${entry.equip}</div>` : ''}${entry.desc ? `<div class="tl-backstory">${entry.desc}</div>` : ''}${entry.momentStory ? `<div class="tl-moment-label">那时我的故事</div><div class="tl-moment-story">${entry.momentStory}</div>` : ''}${entry.params ? `<div class="tl-params">${entry.params}</div>` : ''}</div>`;
-   const imageHtml = `<div class="tl-image">${imgHtml}</div>`;
-    return `<div class="tl-item reveal ${imgLeft ? 'tl-img-left' : 'tl-text-left'}" data-idx="${i}">${imgLeft ? imageHtml : textHtml}${imgLeft ? textHtml : imageHtml}</div>`;
+   var textHtml = '<div class="tl-text">' + (entry.title ? '<div class="tl-title">' + entry.title + '</div>' : '') + (entry.date ? '<div class="tl-date">' + entry.date + '</div>' : '<div class="tl-date tl-date-story">摄影故事</div>') + (entry.equip ? '<div class="tl-equip">' + entry.equip + '</div>' : '') + (entry.desc ? '<div class="tl-backstory">' + entry.desc + '</div>' : '') + (entry.momentStory ? '<div class="tl-moment-label">那时我的故事</div><div class="tl-moment-story">' + entry.momentStory + '</div>' : '') + (entry.params ? '<div class="tl-params">' + entry.params + '</div>' : '') + '</div>';
+   var imageHtml = '<div class="tl-image">' + imgHtml + '</div>';
+    return '<div class="tl-item reveal ' + (imgLeft ? 'tl-img-left' : 'tl-text-left') + '" data-idx="' + i + '">' + (imgLeft ? imageHtml : textHtml) + (imgLeft ? textHtml : imageHtml) + '</div>';
   }).join('');
 }
 
@@ -952,10 +998,10 @@ async function initDomeGallery(galleryData) {
       tabs.innerHTML = ''; tabs.className = 'dg-tabs';
       CATEGORIES.forEach((cat, idx) => {
         const btn = document.createElement('button');
-        btn.className = 'dg-tab' + (idx === 0 ? ' is-active' : ''); btn.dataset.dir = cat.dir;
+        btn.className = 'cat-tab' + (idx === 0 ? ' is-active' : ''); btn.dataset.dir = cat.dir;
         btn.textContent = `${cat.name} (${(data[cat.dir] || []).length})`;
         btn.addEventListener('click', () => {
-          $$('.dg-tab', tabs).forEach(t => t.classList.remove('is-active')); btn.classList.add('is-active');
+          $$('.cat-tab', tabs).forEach(t => t.classList.remove('is-active')); btn.classList.add('is-active');
           gallery._root.classList.add('dg-tab-switching');
           setTimeout(() => {
             const imgs = (data[btn.dataset.dir] || []).map(f => `${btn.dataset.dir}/${f}`);
@@ -985,6 +1031,7 @@ async function initDomeGallery(galleryData) {
 window.initOrbitGallery = function (galleryData) {
   const container = document.getElementById('orbit-canvas');
   if (!container) return;
+
   let settings = {};
   try { const s = localStorage.getItem('orbit_settings'); if (s) Object.assign(settings, JSON.parse(s)); } catch (_) {}
   if (window.__orbitInstance) { window.__orbitInstance.destroy(); window.__orbitInstance = null; }
@@ -995,7 +1042,7 @@ window.initOrbitGallery = function (galleryData) {
   const cityImages = galleryData && galleryData['城市风光']
     ? galleryData['城市风光'].map(f => '城市风光/' + f)
     : [];
-  const shuffled = [...cityImages].sort(() => Math.random() - 0.5);
+  const shuffled = [...cityImages].sort(function() { return Math.random() - 0.5; });
   const result = shuffled.slice(0, 10);
   orbit.setImages(result);
   container.addEventListener('orbit-image-click', (e) => {

@@ -79,7 +79,7 @@ class GalleryHandler(SimpleHTTPRequestHandler):
 
 def main():
     port = int(sys.argv[1]) if len(sys.argv) > 1 else DEFAULT_PORT
-    server = HTTPServer(('127.0.0.1', port), GalleryHandler)
+    server = HTTPServer(('0.0.0.0', port), GalleryHandler)
     print(f'[✓] 服务器启动: http://localhost:{port}')
     print(f'[i] 图片 API:  http://localhost:{port}/api/gallery')
     print(f'[i] 按 Ctrl+C 停止')

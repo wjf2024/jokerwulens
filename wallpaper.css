@@ -40,8 +40,8 @@
 /* 导航按钮 */
 .wp-nav {
   flex-shrink: 0;
-  width: 56px;
-  height: 56px;
+  width: 68px;
+  height: 68px;
   align-self: center;
   border-radius: 50%;
   border: 1px solid rgba(255,255,255,0.15);
@@ -67,8 +67,8 @@
   background: rgba(255,255,255,0.18);
 }
 .wp-nav svg {
-  width: 24px;
-  height: 24px;
+  width: 28px;
+  height: 28px;
   stroke-width: 1.8;
 }
 
@@ -103,10 +103,10 @@
 /* 统一卡片 — 手机框和原图合成一页 */
 .wp-card {
   display: flex;
-  gap: 48px;
+  gap: 40px;
   align-items: center;
   justify-content: center;
-  padding: 40px 48px;
+  padding: 48px 56px;
   position: relative;
   width: 100%;
   box-sizing: border-box;
@@ -115,7 +115,7 @@
 /* 嵌入壁纸预览 — 已带手机壳边框 */
 .wp-phone-frame {
   flex-shrink: 0;
-  width: min(400px, 45vw);
+  width: min(540px, 50vw);
   line-height: 0;
   border-radius: 12px;
   overflow: hidden;
@@ -127,15 +127,54 @@
 }
 
 /* 原图 — 直接应用圆角无画框 */
-.wp-original-img {
+.wp-original-wrapper {
   flex: 1;
   min-width: 0;
   max-height: 85vh;
-  border-radius: 12px;
+  border-radius: 24px;
+  overflow: hidden;
+}
+.wp-original-img {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+/* Mac 壁纸卡片 — 左右布局：嵌入图(左)大，原图(右)小 */
+.wp-slide-mac .wp-card {
+  flex-direction: row;
+  gap: 28px;
+}
+
+/* Mac壁纸左：嵌入预览框（大） */
+.wp-slide-mac .wp-mac-frame {
+  width: min(720px, 58vw);
+}
+
+/* Mac壁纸右：原图缩略（小） */
+.wp-slide-mac .wp-original-wrapper {
+  flex: none;
+  width: min(360px, 28vw);
+  max-height: 50vh;
+  align-self: center;
+}
+.wp-slide-mac .wp-original-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+
+/* iPhone壁纸原图：桌面端保持16:9竖屏比例，灰底圆角无裁切 */
+@media(min-width: 769px) {
+  .wp-slide:not(.wp-slide-mac) .wp-original-wrapper {
+    aspect-ratio: 9 / 16;
+    background: var(--bg-primary, #1C1C1E);
+  }
+  .wp-slide:not(.wp-slide-mac) .wp-original-img {
+    object-fit: cover;
+  }
 }
 
 /* 底部控制栏 */
@@ -175,23 +214,23 @@
 
 /* 计数器 */
 .wp-counter {
-  font-size: 0.8rem;
+  font-size: 0.95rem;
   font-weight: 300;
-  color: rgba(255,255,255,0.4);
+  color: var(--text-muted);
   letter-spacing: 2px;
   flex-shrink: 0;
-  min-width: 70px;
+  min-width: 80px;
   text-align: right;
 }
 
 /* 下载按钮 */
 .wp-info .btn-outline {
-  padding: 8px 22px;
+  padding: 10px 28px;
   border: 1px solid rgba(255,255,255,0.2);
   border-radius: 20px;
   background: rgba(255,255,255,0.06);
   color: rgba(255,255,255,0.7);
-  font-size: 0.78rem;
+  font-size: 0.85rem;
   letter-spacing: 1px;
   cursor: pointer;
   transition: all 0.25s ease;
@@ -220,58 +259,78 @@
   .wp-browser { max-width: 100%; padding: 0 16px; }
   .wp-slide { padding: 12px 0; }
   .wp-card {
-    gap: 32px;
-    padding: 28px 32px;
+    gap: 28px;
+    padding: 36px 40px;
     border-radius: 18px;
   }
-  .wp-phone-frame { width: min(360px, 44vw); }
+  .wp-phone-frame { width: min(440px, 48vw); }
   .wp-mac-frame {
-    width: min(520px, 58vw);
+    width: min(600px, 62vw);
   }
   .wp-mac-frame img { border-radius: 6px; }
-  .wp-original-img { max-height: 75vh; }
+  .wp-original-wrapper { max-height: 75vh; }
   .wp-info { padding: 0 52px; }
-  .wp-nav { width: 50px; height: 50px; }
-  .wp-nav svg { width: 22px; height: 22px; }
+  .wp-nav { width: 58px; height: 58px; }
+  .wp-nav svg { width: 24px; height: 24px; }
 }
 @media(max-width:768px) {
+  /* 手机端：隐藏原图，只保留嵌入预览 */
+  .wp-slide:not(.wp-slide-mac) .wp-original-wrapper { display: none; }
+  .wp-slide-mac .wp-original-wrapper { display: none; }
+  .wp-slide-mac .wp-mac-frame { width: 100%; }
   .wp-browser-inner { gap: 4px; }
-  .wp-slide { flex-direction: column; align-items: center; }
   .wp-card {
-    flex-direction: column;
-    gap: 16px;
-    padding: 20px 20px;
-    border-radius: 16px;
+    gap: 14px;
+    padding: 20px;
+    border-radius: 14px;
   }
-  .wp-phone-frame { width: min(300px, 85vw); }
-  .wp-original-img { max-height: 45vh; width: 100%; }
-  .wp-info { padding: 0 16px; margin-top: 16px; }
-  .wp-nav { width: 40px; height: 40px; }
-  .wp-nav svg { width: 18px; height: 18px; }
-  .wp-counter { font-size: 0.75rem; min-width: 60px; }
+  .wp-phone-frame { width: min(200px, 48vw); }
+  .wp-original-wrapper { max-height: 50vh; }
+  .wp-info { padding: 0 16px; margin-top: 12px; flex-wrap: wrap; justify-content: center; gap: 6px; }
+  .wp-dots { flex: initial; }
+  #wp-download { margin-top: 4px; flex: 0 0 100%; text-align: center; }
+  .wp-nav { width: 46px; height: 46px; }
+  .wp-nav svg { width: 20px; height: 20px; }
+  .wp-counter { font-size: 0.8rem; min-width: 60px; }
   .wp-dots { gap: 5px; }
   .wp-dot { width: 5px; height: 5px; }
   .wp-dot.active { width: 20px; }
+  /* Mac壁纸移动端：恢复上下排列 */
+  .wp-slide-mac .wp-card {
+    flex-direction: column;
+    gap: 12px;
+  }
+  .wp-slide-mac .wp-original-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .wp-slide-mac .wp-original-wrapper {
+    max-height: 45vh;
+  }
 }
+
 @media(max-width:480px) {
   .wp-browser-inner { gap: 4px; }
-  .wp-nav { width: 40px; height: 40px; }
+  .wp-nav { width: 42px; height: 42px; }
   .wp-nav svg { width: 18px; height: 18px; }
-  .wp-phone-frame { width: min(280px, 90vw); }
+  .wp-phone-frame { width: min(180px, 48vw); }
   .wp-mac-frame {
-    width: min(340px, 92vw);
+    width: min(280px, 74vw);
   }
   .wp-mac-frame img { border-radius: 4px; }
   .wp-slide { padding: 8px 0; }
   .wp-card {
-    gap: 14px;
-    padding: 18px 16px;
-    border-radius: 16px;
+    gap: 12px;
+    padding: 14px;
+    border-radius: 12px;
   }
-  .wp-original-img { max-height: 50vh; }
+  .wp-original-wrapper { max-height: 55vh; }
   .wp-counter { font-size: 0.7rem; min-width: 50px; }
-  .wp-dot { width: 4px; height: 4px; }
+  .wp-dot { width: 5px; height: 5px; }
   .wp-dot.active { width: 16px; }
+  .wp-info { padding: 0 12px; margin-top: 8px; gap: 8px; }
+  #wp-download { margin-top: 0; }
 }
 
 /* ── 翻页入场动画 ─────────────────────────────────── */
@@ -317,32 +376,32 @@
 /* ── 分类 Tabs ──────────────────────────────────────── */
 .wp-tabs {
   display: flex;
-  justify-content: center;
-  gap: 8px;
   flex-wrap: wrap;
-  margin-bottom: 32px;
+  justify-content: center;
+  gap: 4px;
+  margin-bottom: 28px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--border-subtle);
 }
 .wp-tab {
-  font-family: var(--font-sans);
-  font-size: 0.75rem;
+  padding: 8px 22px;
+  font-size: 0.65rem;
   letter-spacing: 2px;
   font-weight: 300;
-  color: rgba(255,255,255,0.4);
-  padding: 10px 24px;
-  border: 1px solid rgba(255,255,255,0.1);
+  color: var(--text-muted);
+  border: 1px solid var(--border-subtle);
   border-radius: 100px;
   background: transparent;
   cursor: pointer;
-  transition: all 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  transition: all var(--transition-fast);
 }
 .wp-tab:hover {
-  color: rgba(255,255,255,0.6);
-  border-color: rgba(196, 176, 150, 0.3);
+  color: var(--text-secondary);
 }
 .wp-tab.is-active {
-  color: #c4b096;
-  border-color: rgba(196, 176, 150, 0.5);
-  background: rgba(196, 176, 150, 0.08);
+  color: var(--accent);
+  border-color: rgba(196,176,150,0.25);
+  background: rgba(196,176,150,0.12);
 }
 
 /* ── MacBook 屏幕框 ────────────────────────────────── */
