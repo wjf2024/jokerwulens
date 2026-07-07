@@ -85,6 +85,7 @@
   cursor: grabbing;
 }
 .wp-track {
+  will-change: transform;
   display: flex;
   transition: opacity 0.35s ease, transform 0.35s ease, transform 0.5s cubic-bezier(0.19,1,0.22,1);
 }
@@ -274,8 +275,8 @@
   .wp-nav svg { width: 24px; height: 24px; }
 }
 @media(max-width:768px) {
-  /* 手机端：隐藏原图，只保留嵌入预览 */
-  .wp-slide:not(.wp-slide-mac) .wp-original-wrapper { display: none; }
+  /* 手机端：iPhone壁纸隐藏手机壳只显示原图，Mac壁纸隐藏原图只显示电脑框 */
+  .wp-slide:not(.wp-slide-mac) .wp-phone-frame { display: none; }
   .wp-slide-mac .wp-original-wrapper { display: none; }
   .wp-slide-mac .wp-mac-frame { width: 100%; }
   .wp-browser-inner { gap: 4px; }

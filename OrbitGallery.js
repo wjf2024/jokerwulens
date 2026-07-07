@@ -36,6 +36,8 @@ class OrbitGallery {
     this.lastTime = 0;
     this.resizeTimer = null;
     this._isDestroyed = false;
+    this._observer = null;
+    this._isVisible = true;
 
     // Drag state
     this._isDragging = false;
@@ -47,15 +49,36 @@ class OrbitGallery {
 
     this._handleResize = this._handleResize.bind(this);
     this._tick = this._tick.bind(this);
+    this._handleVisibility = this._handleVisibility.bind(this);
     this._handlePointerDown = this._handlePointerDown.bind(this);
     this._handlePointerMove = this._handlePointerMove.bind(this);
     this._handlePointerUp = this._handlePointerUp.bind(this);
 
     this.container.classList.add('orbit-gallery-container');
     this._build();
+    if ('IntersectionObserver' in window) {
+      this._observer = new IntersectionObserver(this._handleVisibility, {
+        threshold: 0,
+        rootMargin: '200px 0px 200px 0px',
+      });
+      this._observer.observe(this.container);
+    }
     if (this.opts.responsive) {
       window.addEventListener('resize', this._handleResize, { passive: true });
     }
+  }
+
+  _handleVisibility(entries) {
+    entries.forEach(entry => {
+      this._isVisible = entry.isIntersecting;
+      if (!this._isVisible && this.rafId) {
+        cancelAnimationFrame(this.rafId);
+        this.rafId = null;
+      } else if (this._isVisible && !this.opts.paused && !this._isDestroyed && !this.rafId) {
+        this.lastTime = performance.now();
+        this.rafId = requestAnimationFrame(this._tick);
+      }
+    });
   }
 
   // ── Public API ──────────────────────────────────────────
@@ -100,6 +123,10 @@ class OrbitGallery {
 
   destroy() {
     this._isDestroyed = true;
+    if (this._observer) {
+      this._observer.disconnect();
+      this._observer = null;
+    }
     this._removePointerListeners();
     if (this.rafId) {
       this._animPaused = false;
@@ -327,7 +354,7 @@ class OrbitGallery {
   }
 
   _tick(now) {
-    if (this._isDestroyed) return;
+    if (this._isDestroyed || !this._isVisible) return;
 
     if (this._isDragging) {
       this.rafId = requestAnimationFrame(this._tick);

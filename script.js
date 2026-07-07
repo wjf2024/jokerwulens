@@ -1,25 +1,5 @@
-// ── 强制注入联系信息（应对服务器缓存问题） ──────────
-(function() {
-  var ci = document.getElementById('contact-info');
-  if (ci && ci.children.length === 0) {
-    var data = [
-      { key: 'Email', val: 'nokien2024@hotmail.com' },
-      { key: 'WeChat', val: 'Nokien_bbb' },
-      { key: 'Instagram', val: 'https://www.instagram.com/joker_wu.lens' },
-    ];
-    data.forEach(function(item, i) {
-      var el = document.createElement('div');
-      el.className = 'contact-item reveal';
-      el.style.transitionDelay = (i * 80) + 'ms';
-      el.innerHTML = '<span class="contact-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></span><span>' + item.val + '</span>';
-      ci.appendChild(el);
-    });
-  }
-})();
-
 // ==========================================================
 //   JW·PHOTO · 摄影作品集（轻量版）
-//   No external animation dependencies
 //   保留轨道画廊(OrbitGallery) + 球面相册(DomeGallery) 核心交互
 // ==========================================================
 
@@ -36,19 +16,27 @@ window.__CATEGORIES = CATEGORIES;
 const $ = (s, c) => (c || document).querySelector(s);
 const $$ = (s, c) => [...((c || document).querySelectorAll(s))];
 const clamp = (v, min, max) => Math.min(Math.max(v, min), max);
+const imgPath = (p) => p ? p.replace(/\.(jpg|jpeg)$/i, '.webp') : p;
 
 // ── 数据加载 ──────────────────────────────────────────────
 async function loadFile(url) {
-  try {
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 6000);
-    const res = await fetch(url, { signal: controller.signal });
-    clearTimeout(timeoutId);
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    return await res.text();
-  } catch (e) {
-    console.warn(`[warn] Failed to load ${url}:`, e.message);
-    return '';
+  for (let attempt = 0; attempt <= 1; attempt++) {
+    try {
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 15000);
+      const res = await fetch(url, { signal: controller.signal });
+      clearTimeout(timeoutId);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return await res.text();
+    } catch (e) {
+      if (attempt === 0) {
+        console.warn(`[warn] Retrying ${url}:`, e.message);
+        await new Promise(r => setTimeout(r, 1000));
+        continue;
+      }
+      console.warn(`[warn] Failed to load ${url}:`, e.message);
+      return '';
+    }
   }
 }
 
@@ -60,12 +48,20 @@ async function loadGalleryAPI() {
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
       for (const key in data) {
-        if (Array.isArray(data[key])) data[key] = data[key].filter(f => !f.startsWith('.'));
+       if (Array.isArray(data[key])) {
+         data[key] = data[key]
+           .filter(f => !(typeof f === 'string' ? f : (f.name || '')).startsWith('.'))
+           .map(f => imgPath(typeof f === 'string' ? f : f.name));
+       }
       }
       return data;
     } catch (e) {
       console.warn('[warn] Gallery API failed:', e.message);
-      return getHardcodedGallery();
+      const fallback = getHardcodedGallery();
+      for (const key in fallback) {
+        if (Array.isArray(fallback[key])) fallback[key] = fallback[key].map(f => imgPath(f));
+      }
+      return fallback;
     }
   })();
   return window.__galleryFetchPromise;
@@ -202,16 +198,23 @@ function initHeroBg() {
   }
   var targetEl = video || bg.querySelector('.hero-fallback');
   if (!targetEl) return;
+  let _scrollTicking = false;
   window.addEventListener('scroll', () => {
-    const progress = Math.min(window.scrollY / window.innerHeight, 1);
-    targetEl.style.transform = `scale(${1.02 + progress * 0.08}) translateY(${progress * 25}px)`;
-    targetEl.style.filter = `brightness(${1 - progress * 0.15})`;
-    if (muteBtn) {
-      if (window.scrollY > window.innerHeight) {
-        muteBtn.classList.add('btn-hidden');
-      } else {
-        muteBtn.classList.remove('btn-hidden');
-      }
+    if (!_scrollTicking) {
+      requestAnimationFrame(() => {
+        const progress = Math.min(window.scrollY / window.innerHeight, 1);
+        targetEl.style.transform = `scale(${1.02 + progress * 0.08}) translateY(${progress * 25}px)`;
+        targetEl.style.filter = `brightness(${1 - progress * 0.15})`;
+        if (muteBtn) {
+          if (window.scrollY > window.innerHeight) {
+            muteBtn.classList.add('btn-hidden');
+          } else {
+            muteBtn.classList.remove('btn-hidden');
+          }
+        }
+        _scrollTicking = false;
+      });
+      _scrollTicking = true;
     }
   }, { passive: true });
 }
@@ -269,47 +272,40 @@ function initHeroBg() {
        vx: (Math.random() - 0.5) * 0.15,
        vy: -0.08 - Math.random() * 0.12,
        size: 0.8 + Math.random() * 1.5,
-       opacity: 0.03 + Math.random() * 0.06,
+       opacity: 0.10 + Math.random() * 0.20,
      });
    }
  
    resize();
    window.addEventListener('resize', resize);
  
-   function loop() {
-     ctx.clearRect(0, 0, w, h);
-     for (var pi2 = 0; pi2 < particles.length; pi2++) {
-       var p = particles[pi2];
-       p.x += p.vx;
-       p.y += p.vy;
-       if (p.y < -10) { p.y = h + 10; p.x = Math.random() * w; }
-       if (p.x < -10) p.x = w + 10;
-       if (p.x > w + 10) p.x = -10;
-       ctx.beginPath();
-       ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-       ctx.fillStyle = 'rgba(196, 176, 150, ' + p.opacity + ')';
-       ctx.fill();
-     }
-     requestAnimationFrame(loop);
+  function loop() {
+    ctx.clearRect(0, 0, w, h);
+    for (var pi2 = 0; pi2 < particles.length; pi2++) {
+      var p = particles[pi2];
+      p.x += p.vx;
+      p.y += p.vy;
+      if (p.y < -10) { p.y = h + 10; p.x = Math.random() * w; }
+      if (p.x < -10) p.x = w + 10;
+      if (p.x > w + 10) p.x = -10;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.size * 0.6, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(220,225,235,' + (p.opacity * 0.35) + ')';
+      ctx.fill();
+    }
+    requestAnimationFrame(loop);
    }
    loop();
- }
+  }
  
- function initHeroEntrance() {
-   initSplitText();
-   initDustParticles(document.getElementById('heroParticles'));
-   var subtitle = document.querySelector('.hero-subtitle');
+function initHeroEntrance() {
+  initSplitText();
+  initDustParticles(document.getElementById('heroParticles'));
+  var subtitle = document.querySelector('.hero-subtitle');
    var actions = document.querySelector('.hero-actions');
-   if (subtitle) setTimeout(function() { subtitle.classList.add('visible'); }, 2200);
-   if (actions) setTimeout(function() { actions.classList.add('visible'); }, 2500);
-   var stats = document.querySelectorAll('.hero-stats .stat-item');
-   stats.forEach(function(el, i) {
-     setTimeout(function() { el.classList.add('visible'); }, 3500 + i * 150);
-   });
-   var scrollInd = document.querySelector('.scroll-indicator');
-   if (scrollInd) setTimeout(function() { scrollInd.classList.add('visible'); }, 4000);
-   setTimeout(startCounters, 3800);
- }
+  if (subtitle) setTimeout(function() { subtitle.classList.add('visible'); }, 2200);
+  if (actions) setTimeout(function() { actions.classList.add('visible'); }, 2500);
+}
 
 // ── 滚动揭示动画（IntersectionObserver）──────────────────
 function initScrollReveals() {
@@ -408,15 +404,69 @@ function renderTimeline(entries, showAll) {
    var imgHtml = entry.img
       ? '<div class="tl-react-mount" data-src="' + encodeURI(entry.img) + '" data-caption="' + (entry.title || entry.date).replace(/"/g, '&quot;') + '"></div>'
      : '';
-   var textHtml = '<div class="tl-text">' + (entry.title ? '<div class="tl-title">' + entry.title + '</div>' : '') + (entry.date ? '<div class="tl-date">' + entry.date + '</div>' : '<div class="tl-date tl-date-story">摄影故事</div>') + (entry.equip ? '<div class="tl-equip">' + entry.equip + '</div>' : '') + (entry.desc ? '<div class="tl-backstory">' + entry.desc + '</div>' : '') + (entry.momentStory ? '<div class="tl-moment-label">那时我的故事</div><div class="tl-moment-story">' + entry.momentStory + '</div>' : '') + (entry.params ? '<div class="tl-params">' + entry.params + '</div>' : '') + '</div>';
+  var textHtml = '<div class="tl-text">' + (entry.title ? '<div class="tl-title">' + entry.title + '</div>' : '') + (entry.date ? '<div class="tl-date">' + entry.date + '</div>' : '<div class="tl-date tl-date-story">摄影故事</div>') + (entry.equip ? '<div class="tl-equip">' + entry.equip + '</div>' : '') + (!isMobile && entry.desc ? '<div class="tl-backstory">' + entry.desc + '</div>' : '') + (entry.momentStory ? '<div class="tl-moment-label">那时我的故事</div><div class="tl-moment-story">' + entry.momentStory + '</div>' : '') + (entry.params ? '<div class="tl-params">' + entry.params + '</div>' : '') + '</div>';
    var imageHtml = '<div class="tl-image">' + imgHtml + '</div>';
     return '<div class="tl-item reveal ' + (imgLeft ? 'tl-img-left' : 'tl-text-left') + '" data-idx="' + i + '">' + (imgLeft ? imageHtml : textHtml) + (imgLeft ? textHtml : imageHtml) + '</div>';
   }).join('');
+  window.__mountTiltedCards?.();
 }
+// ── 历程照片挂载（含 3D 倾斜特效） ──────────────────────
+window.__mountTiltedCards = function __mountTiltedCards() {
+  document.querySelectorAll('.tl-react-mount').forEach(function(mount) {
+    if (mount.querySelector('img')) return;
+    var rawSrc = decodeURIComponent(mount.getAttribute('data-src') || '');
+    if (!rawSrc) return;
+    var src = imgPath(rawSrc);
+    var caption = mount.getAttribute('data-caption') || '';
+    var figure = document.createElement('figure');
+    figure.className = 'tilted-card-figure';
+    var inner = document.createElement('div');
+    inner.className = 'tilted-card-inner';
+    var img = document.createElement('img');
+    img.className = 'tl-img tilted-card-img';
+    img.alt = caption;
+    img.loading = 'lazy';
+    inner.appendChild(img);
+    figure.appendChild(inner);
+    mount.appendChild(figure);
+    var tempImg = new Image();
+    tempImg.onload = function() {
+      img.src = src;
+      img.classList.add('loaded');
+      if (tempImg.naturalHeight > tempImg.naturalWidth) {
+        var tlImage = mount.closest('.tl-image');
+        if (tlImage) tlImage.classList.add('tl-img-portrait');
+      }
+    };
+    tempImg.onerror = function() {
+      if (rawSrc !== src) {
+        src = rawSrc;
+        var retry = new Image();
+        retry.onload = function() { img.src = src; img.classList.add('loaded'); };
+        retry.src = rawSrc;
+      }
+    };
+    tempImg.src = src;
+    if (window.innerWidth > 640) {
+     inner.addEventListener('mousemove', function(e) {
+       var r = inner.getBoundingClientRect();
+       var x = (e.clientX - r.left) / r.width;
+       var y = (e.clientY - r.top) / r.height;
+        inner.style.transition = 'none';
+       inner.style.transform = 'rotateX(' + ((y - 0.5) * -20) + 'deg) rotateY(' + ((x - 0.5) * 20) + 'deg) scale3d(1.08,1.08,1.08)';
+     });
+      inner.addEventListener('mouseleave', function() {
+        inner.style.transition = 'transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1)';
+        inner.style.transform = '';
+      });
+    }
+  });
+};
 
 // ── 联系卡片图标 ────────────────────────────────────────
 function getContactIcon(key) {
   const k = key.toLowerCase();
+
   if (k === 'email' || k.includes('邮箱')) {
     return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 4L12 13 2 4"/><path d="M2 4l10 9 10-9"/></svg>';
   }
@@ -484,6 +534,9 @@ function initLightbox() {
     if (currentIndex === -1) currentIndex = 0;
     lbImg.src = src;
     lbCaption.textContent = caption || '';
+    lbImg.className = "loading";
+    lbImg.onload = function() { this.classList.remove("loading"); this.classList.add("loaded"); };
+    lbImg.onerror = function() { this.classList.remove("loading"); };
     lb.classList.add('active');
     document.body.style.overflow = 'hidden';
     updateNav();
@@ -493,6 +546,9 @@ function initLightbox() {
   function goTo(dir) {
     if (currentImages.length < 2) return;
     currentIndex = (currentIndex + dir + currentImages.length) % currentImages.length;
+    lbImg.className = "loading";
+    lbImg.onload = function() { this.classList.remove("loading"); this.classList.add("loaded"); };
+    lbImg.onerror = function() { this.classList.remove("loading"); };
     lbImg.src = currentImages[currentIndex];
     lbCaption.textContent = '';
     updateNav();
@@ -514,6 +570,11 @@ function initLightbox() {
     if (e.key === 'ArrowLeft') goTo(-1);
     if (e.key === 'ArrowRight') goTo(1);
   });
+  /* ── 触摸滑动 ── */
+  var wrap = $("#lightbox-img-wrap");
+  if (wrap) { var tx=0,ty=0; wrap.addEventListener("touchstart",function(e){tx=e.touches[0].clientX;ty=e.touches[0].clientY;},{passive:true}); wrap.addEventListener("touchend",function(e){var dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)){goTo(dx<0?1:-1);}},{passive:true}); }
+  /* ── 暗房模式 ── */
+  var drBtn=document.getElementById("dark-room-btn");if(drBtn){drBtn.addEventListener("click",function(){document.body.classList.toggle("dark-room");drBtn.classList.toggle("is-dark");});}
 }
 document.addEventListener('orbit-image-click', (e) => {
   const { src, images } = e.detail;
@@ -588,81 +649,9 @@ function setupMobileNav() {
 }
 
 // ── PillNav GSAP Hover 动画 ──────────────────────────────
+// ── PillNav Hover 动画（纯 CSS，已迁移至 style.css）──
 function setupPillNavAnimation() {
-  if (typeof gsap === 'undefined') return;
-  const pills = $$('.pill');
-  if (!pills.length) return;
-
-  pills.forEach((pill) => {
-    const circle = pill.querySelector('.hover-circle');
-    const label = pill.querySelector('.pill-label');
-    const white = pill.querySelector('.pill-label-hover');
-    if (!circle) return;
-
-    const pillEl = pill;
-    let tl;
-
-    function layout() {
-      if (tl) tl.kill();
-      const rect = pillEl.getBoundingClientRect();
-      const w = rect.width;
-      const h = rect.height;
-      const R = ((w * w) / 4 + h * h) / (2 * h);
-      const D = Math.ceil(2 * R) + 2;
-      const delta = Math.ceil(R - Math.sqrt(Math.max(0, R * R - (w * w) / 4))) + 1;
-      const originY = D - delta;
-
-      circle.style.width = D + 'px';
-      circle.style.height = D + 'px';
-      circle.style.bottom = -delta + 'px';
-
-      gsap.set(circle, {
-        xPercent: -50,
-        scale: 0,
-        transformOrigin: '50% ' + originY + 'px'
-      });
-
-      if (label) gsap.set(label, { y: 0 });
-      if (white) {
-        gsap.set(white, { y: h + 12, opacity: 0 });
-      }
-
-      const ease = 'power3.easeOut';
-      tl = gsap.timeline({ paused: true });
-
-      tl.to(circle, { scale: 1.2, xPercent: -50, duration: 2, ease, overwrite: 'auto' }, 0);
-
-      if (label) {
-        tl.to(label, { y: -(h + 8), duration: 2, ease, overwrite: 'auto' }, 0);
-      }
-
-      if (white) {
-        gsap.set(white, { y: Math.ceil(h + 100), opacity: 0 });
-        tl.to(white, { y: 0, opacity: 1, duration: 2, ease, overwrite: 'auto' }, 0);
-      }
-    }
-
-    layout();
-
-    let resizeTimer;
-    const onResize = () => {
-      clearTimeout(resizeTimer);
-      resizeTimer = setTimeout(layout, 100);
-    };
-    window.addEventListener('resize', onResize);
-
-    if (document.fonts && document.fonts.ready) {
-      document.fonts.ready.then(layout).catch(function () {});
-    }
-
-    pillEl.addEventListener('mouseenter', function () {
-      if (tl) tl.play();
-    });
-
-    pillEl.addEventListener('mouseleave', function () {
-      if (tl) tl.reverse();
-    });
-  });
+  // 动画逻辑已通过 style.css 的 :hover 实现
 }
 
 // ── 头像裸眼 3D 倾斜 ────────────────────────────────────
@@ -938,8 +927,9 @@ class DomeGallery {
     const w = e.target.closest('.dg-item__image');
     if (!w) return;
     const img = w.querySelector('img');
-    if (!img || !img.getAttribute('src')) return;
-    document.dispatchEvent(new CustomEvent('dome-image-click', {
+   if (!img || !img.getAttribute('src')) return;
+    if (window.innerWidth <= 768) return;
+   document.dispatchEvent(new CustomEvent('dome-image-click', {
       detail: { src: img.getAttribute('src'), images: this._images.map(i => typeof i === 'string' ? i : i.src) }
     }));
   } 
@@ -1002,13 +992,11 @@ async function initDomeGallery(galleryData) {
         btn.textContent = `${cat.name} (${(data[cat.dir] || []).length})`;
         btn.addEventListener('click', () => {
           $$('.cat-tab', tabs).forEach(t => t.classList.remove('is-active')); btn.classList.add('is-active');
-          gallery._root.classList.add('dg-tab-switching');
-          setTimeout(() => {
-            const imgs = (data[btn.dataset.dir] || []).map(f => `${btn.dataset.dir}/${f}`);
-            gallery.setImages(imgs); gallery.setSideInfo(btn.dataset.dir, (data[btn.dataset.dir] || []).length);
-            gallery.queueEnterAnimation(20, 0);
-            setTimeout(() => { gallery._root.classList.remove('dg-tab-switching'); }, (gallery._items || []).length * 20 + 600);
-          }, 300);
+         gallery._root.classList.add('dg-tab-switching');
+          const imgs = (data[btn.dataset.dir] || []).map(f => `${btn.dataset.dir}/${f}`);
+          gallery.setImages(imgs); gallery.setSideInfo(btn.dataset.dir, (data[btn.dataset.dir] || []).length);
+          gallery.queueEnterAnimation(20, 0);
+          setTimeout(() => { gallery._root.classList.remove('dg-tab-switching'); }, (gallery._items || []).length * 20 + 600);
         });
         tabs.appendChild(btn);
       });
@@ -1040,7 +1028,7 @@ window.initOrbitGallery = function (galleryData) {
   });
   // 从城市风光中随机选 10 张
   const cityImages = galleryData && galleryData['城市风光']
-    ? galleryData['城市风光'].map(f => '城市风光/' + f)
+    ? galleryData['城市风光'].map(f => imgPath('城市风光/' + f))
     : [];
   const shuffled = [...cityImages].sort(function() { return Math.random() - 0.5; });
   const result = shuffled.slice(0, 10);
@@ -1057,11 +1045,81 @@ window.initOrbitGallery = function (galleryData) {
 // ═══════════════════════════════════════════════════════════
 //   主初始化
 // ═══════════════════════════════════════════════════════════
+
+// ── 天气氛围模块 ──
+const WEATHER = {
+  themes: {
+    sunny: { subtitle:"Chasing light, frame by frame", quote:"The best light is the one that finds you ready" },
+    rain: { subtitle:"Rain paints the city in silver", quote:"Some scenes reveal themselves only in the rain" },
+    cloudy: { subtitle:"Clouds weave stories in the sky", quote:"Every cloud carries a different kind of light" },
+    night: { subtitle:"Night reveals what daylight hides", quote:"The city tells a different story after dark" },
+    snow: { subtitle:"Silence falls with the snow", quote:"Winter turns the world into a blank canvas" },
+  },
+  codes: {113:"sunny",116:"cloudy",119:"cloudy",122:"cloudy",143:"cloudy",176:"rain",179:"rain",182:"rain",185:"rain",200:"rain",227:"snow",230:"snow",248:"cloudy",260:"cloudy",263:"rain",266:"rain",281:"rain",284:"rain",293:"rain",296:"rain",299:"rain",302:"rain",305:"rain",308:"rain",311:"rain",314:"rain",317:"rain",320:"rain",323:"snow",326:"snow",329:"snow",332:"snow",335:"snow",338:"snow",350:"rain",353:"rain",356:"rain",359:"rain",362:"rain",365:"rain",368:"snow",371:"snow",374:"rain",377:"rain",386:"rain",389:"rain",392:"rain",395:"rain" },
+  getTheme: function(c){return this.codes[c]||"sunny"},
+  getTimeTheme: function(){var h=new Date().getHours();return(h>=19||h<6)?"night":null}
+};
+var SVG={
+sunny:'<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"><circle cx="10" cy="10" r="3.5"/><path d="M10 0v3m0 14v3M0 10h3m14 0h3M2.9 2.9l2.1 2.1m10 10l2.1 2.1M2.9 17.1l2.1-2.1m10-10l2.1-2.1"/></svg>',
+rain:'<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"><path d="M16 11a4 4 0 0 0-3.5-4.5A5 5 0 1 0 4 12"/><path d="M7 14.5l-1 2.5m5-2.5l-1 2.5"/></svg>',
+cloudy:'<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"><path d="M15 11a4 4 0 0 0-3.5-4.5A5 5 0 1 0 5 11"/><circle cx="11" cy="8.5" r="0.8"/><circle cx="13.5" cy="7.5" r="0.6"/></svg>',
+night:'<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"><path d="M17 10.5A7 7 0 1 1 9.5 3 5.5 5.5 0 0 0 17 10.5z"/><circle cx="14" cy="8" r="0.4" fill="currentColor"/><circle cx="16" cy="11" r="0.3" fill="currentColor"/></svg>',
+snow:'<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"><path d="M16 11a4 4 0 0 0-3.5-4.5A5 5 0 1 0 5 12"/><circle cx="7" cy="14" r="0.5" fill="currentColor"/><circle cx="10" cy="16" r="0.5" fill="currentColor"/><circle cx="13" cy="14" r="0.5" fill="currentColor"/></svg>'
+};
+async function initWeather() {
+  console.log("[Weather] Initializing...");
+  // 先通过浏览器时区获取城市（无需网络请求）
+  var lat=22.5, lon=114.1, city="";
+  try{var tz=Intl.DateTimeFormat().resolvedOptions().timeZone||"";if(tz&&tz.includes("/")){var p=tz.split("/");city=p[p.length-1].replace(/_/g," ");if(city==="Hong Kong")city="";console.log("[Weather] Timezone:",tz,city)}}catch(e){}
+ // 尝试 IP 地理定位获取更精确的城市和坐标
+  var initTt=WEATHER.getTimeTheme(),initTh=initTt||"sunny";
+  console.log("[Weather] Default theme:",initTh);
+  applyWeatherTheme(initTh,"--",SVG[initTh],city);
+  // IP 地理定位（后台运行，不阻塞天气请求）
+  (async function(){
+    try{
+      var ac2=new AbortController(), tid2=setTimeout(function(){ac2.abort()},20000);
+      var ipRes=await fetch("https://ip-api.com/json/",{signal:ac2.signal});
+      clearTimeout(tid2);
+      if(ipRes.ok){
+        var ip=await ipRes.json();
+        if(ip.status==="success"){
+          console.log("[Weather] IP location:",ip.city||ip.regionName,ip.lat,ip.lon);
+        }
+      }
+    }catch(e){console.log("[Weather] IP lookup failed:",e.message)}
+  })();
+  var ac=new AbortController(),tid=setTimeout(function(){ac.abort()},4000);
+  var theme=initTh,temp="--";
+  try {
+    var r=await fetch("https://api.open-meteo.com/v1/forecast?latitude="+lat+"&longitude="+lon+"&current_weather=true",{signal:ac.signal});
+    clearTimeout(tid);
+    if(r.ok){
+      var d=await r.json();var cw=d.current_weather;
+      temp=Math.round(cw.temperature)+"°";
+      var code=cw.weathercode||0;
+      var ct=cw.is_day?1:0;
+      if(ct===0){theme="night"}else if(code<=3){theme="sunny"}else if(code<=48){theme="cloudy"}else if(code<=65){theme="rain"}else if(code<=77){theme="snow"}else if(code<=82){theme="rain"}else if(code<=86){theme="snow"}else{theme="rain"}
+      console.log("[Weather] API OK:",theme,temp,city);
+      applyWeatherTheme(theme,temp,SVG[theme],city);
+    }
+  }catch(e){clearTimeout(tid);console.log("[Weather] API failed, using default")}
+}
+function applyWeatherTheme(theme,temp,svg,city){
+  document.documentElement.setAttribute("data-weather",theme);
+  window.__weatherTheme=theme;
+  var nav=document.getElementById("weather-nav");
+  if(nav){var ni=nav.querySelector(".weather-nav-icon"),nt=nav.querySelector(".weather-nav-temp");if(ni)ni.innerHTML=svg;if(nt)nt.textContent=temp;setTimeout(function(){nav.classList.add("visible")},2000)}
+}
+
+
+
 async function init() {
   try {
     initHeroBg();
     initLightbox();
     initHeroEntrance();
+    setTimeout(initWeather, 1);
     initScrollReveals();
 
     const [aboutText, journeyText, contactText, gallery] = await Promise.all([
@@ -1093,7 +1151,6 @@ async function init() {
    setupNavClicks();
    setupAvatarTilt();
    setupMobileNav();
-   setupPillNavAnimation();
 
     console.log('[✓] Site initialized (lightweight)');
     // 关闭 loading screen
@@ -1103,7 +1160,12 @@ async function init() {
     }, 600);
   } catch (err) {
     console.error('[✗] Init failed:', err);
-    document.querySelectorAll('.reveal').forEach(el => el.classList.add('visible'));
+      document.querySelectorAll('.reveal').forEach(el => el.classList.add('visible'));
+    // 确保统计数字计数动画启动
+    if (typeof startCounters === 'function' && !window.__cs) {
+      window.__cs = true;
+      setTimeout(startCounters, 50);
+    }
     setTimeout(() => {
       const loading = document.getElementById('loading-screen');
       if (loading) loading.classList.add('loaded');
@@ -1114,6 +1176,19 @@ async function init() {
 
 
 
+
+// ── 立即显示统计数字（不等待 init）──
+(function() {
+  var items = document.querySelectorAll('.stat-item');
+  if (!items.length) return;
+  var nums = document.querySelectorAll('.stat-num');
+  if (!nums.length) return;
+  window.__cs = true;
+  nums.forEach(function(el) {
+    var target = parseInt(el.dataset.target, 10);
+    el.textContent = target.toLocaleString();
+  });
+})();
 
 if (document.readyState === 'loading') {
   document.addEventListener('DOMContentLoaded', init);

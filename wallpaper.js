@@ -3,10 +3,10 @@
 // 手机壁纸: 壁纸1/
 var PHONE_WALLPAPERS = [];
 (function() {
-  for (var i = 1; i <= 34; i++) {
+for (var i = 1; i <= 34; i++) {
     PHONE_WALLPAPERS.push({
-      original: '壁纸1/' + i + '.jpg',
-      embedded: '壁纸1/嵌入/' + i + '.jpg',
+      original: '壁纸1/' + i + '.webp',
+      embedded: '壁纸1/嵌入/' + i + '.webp',
       type: 'phone'
     });
   }
@@ -15,10 +15,10 @@ var PHONE_WALLPAPERS = [];
 // Mac 壁纸: 壁纸2/ (嵌入图按数字编号1~23对应目录排序)
 var MAC_WALLPAPERS = [];
 (function() {
-  for (var i = 0; i < 23; i++) {
+for (var i = 0; i < 23; i++) {
     MAC_WALLPAPERS.push({
-      original: '壁纸2/' + (i + 1) + '.jpg',
-      embedded: '壁纸2/嵌入/' + (i + 1) + '.jpg',
+      original: '壁纸2/' + (i + 1) + '.webp',
+      embedded: '壁纸2/' + (i + 1) + '.webp',
       type: 'mac'
     });
   }
@@ -28,7 +28,7 @@ var MAC_WALLPAPERS = [];
 var WALLPAPERS = PHONE_WALLPAPERS;
 var WP_TOTAL = WALLPAPERS.length;
 var WP_CURRENT = 0;
-var IS_MOBILE = window.innerWidth <= 768;
+function isMobile() { return window.innerWidth <= 768; }
 
 // ── 主逻辑 ───────────────────────────────────────────────
 (function() {
@@ -46,6 +46,7 @@ var IS_MOBILE = window.innerWidth <= 768;
       var tabsContainer = document.getElementById('wp-tabs');
       if (!tabsContainer) return;
       tabsContainer.addEventListener('click', function(e) {
+      try {
         var btn = e.target.closest('.wp-tab');
         if (!btn) return;
         var curType = WALLPAPERS === PHONE_WALLPAPERS ? 'phone' : 'mac';
@@ -55,6 +56,7 @@ var IS_MOBILE = window.innerWidth <= 768;
         });
         btn.classList.add('is-active');
         switchTo(btn.dataset.type);
+      } catch(e) { console.error("[壁纸] 切换错误:", e); }
       });
     })();
 
@@ -113,14 +115,15 @@ var IS_MOBILE = window.innerWidth <= 768;
         var frame = document.createElement('div');
         frame.className = item.type === 'mac' ? 'wp-mac-frame' : 'wp-phone-frame';
         var frameImg = document.createElement('img');
-        frameImg.loading = IS_MOBILE ? 'eager' : 'lazy';
-        frameImg.alt = '壁纸预览';
+      frameImg.loading = 'lazy';
+      frameImg.decoding = 'async';
+      frameImg.alt = '壁纸预览';
         frameImg.style.cssText = 'opacity:0;transition:opacity 0.4s ease';
         frameImg.onload = function() { this.style.opacity = '1'; };
         frameImg.onerror = function() { this.style.opacity = '0.6'; this.style.filter = 'grayscale(0.8)'; };
         /* mobile: mac壁纸用压缩图 */
         var embedSrc = item.embedded;
-        if (IS_MOBILE && item.type === 'mac') {
+        if (isMobile() && item.type === 'mac') {
           embedSrc = embedSrc.replace('嵌入/', '嵌入-mobile/');
         }
         frameImg.src = embedSrc;
@@ -130,8 +133,9 @@ var IS_MOBILE = window.innerWidth <= 768;
         wrapper.className = 'wp-original-wrapper';
         var fullImg = document.createElement('img');
         fullImg.className = 'wp-original-img';
-        fullImg.loading = IS_MOBILE ? 'eager' : 'lazy';
-        fullImg.alt = '壁纸原图';
+      fullImg.loading = 'lazy';
+      fullImg.decoding = 'async';
+      fullImg.alt = '壁纸原图';
         fullImg.style.cssText = 'opacity:0;transition:opacity 0.4s ease 0.1s';
         fullImg.onload = function() { this.style.opacity = '1'; };
         fullImg.onerror = function() { this.style.opacity = '0.6'; this.style.filter = 'grayscale(0.8)'; };
@@ -217,7 +221,20 @@ var IS_MOBILE = window.innerWidth <= 768;
       }
 
       track.style.transform = 'translateX(' + (-target * slideW) + 'px)';
+      preloadAdjacent(index);
       updateUI(target);
+    }
+
+    // ── 预加载相邻壁纸 ────────────────────────────
+    function preloadAdjacent(idx) {
+      [-1, 1].forEach(function(offset) {
+        var i = (idx + offset + WP_TOTAL) % WP_TOTAL;
+        var wp = WALLPAPERS[i];
+        if (wp) {
+          var p = new Image();
+          p.src = wp.original;
+        }
+      });
     }
 
     // ── 拖拽 ─────────────────────────────────────────────
@@ -264,16 +281,12 @@ var IS_MOBILE = window.innerWidth <= 768;
     }
 
     var dragContainer = document.querySelector('.wp-browser') || track;
-    dragContainer.addEventListener('touchstart', function(e) {
-      startDrag(e.touches[0].clientX, e.touches[0].clientY);
-    }, { passive: true });
-    dragContainer.addEventListener('touchmove', function(e) {
+    dragContainer.addEventListener('touchstart', function(e) { try { startDrag(e.touches[0].clientX, e.touches[0].clientY); } catch(e) { console.error('[壁纸] touch错误:', e); } }, { passive: true });
+    dragContainer.addEventListener('touchmove', function(e) { try {
       if (isDragging) e.preventDefault();
       moveDrag(e.touches[0].clientX, e.touches[0].clientY);
-    }, { passive: false });
-    dragContainer.addEventListener('touchend', function(e) {
-      endDrag(e.changedTouches[0].clientX, e.changedTouches[0].clientY);
-    }, { passive: true });
+    } catch(e) { console.error('[壁纸] touchmove错误:', e); } }, { passive: false });
+    dragContainer.addEventListener('touchend', function(e) { try { endDrag(e.changedTouches[0].clientX, e.changedTouches[0].clientY); } catch(e) { console.error('[壁纸] touch错误:', e); } }, { passive: true });
     dragContainer.addEventListener('mousedown', function(e) {
       startDrag(e.clientX, e.clientY);
       e.preventDefault();
@@ -288,13 +301,15 @@ var IS_MOBILE = window.innerWidth <= 768;
     // ── 按钮事件 ──────────────────────────────────────────
     var prevBtn = document.getElementById('wp-prev');
     var nextBtn = document.getElementById('wp-next');
-    if (prevBtn) prevBtn.addEventListener('click', function() { goTo(WP_CURRENT - 1); });
-    if (nextBtn) nextBtn.addEventListener('click', function() { goTo(WP_CURRENT + 1); });
+    if (prevBtn) prevBtn.addEventListener('click', function() { try { goTo(WP_CURRENT - 1); } catch(e) { console.error('[壁纸] 导航错误:', e); } });
+    if (nextBtn) nextBtn.addEventListener('click', function() { try { goTo(WP_CURRENT + 1); } catch(e) { console.error('[壁纸] 导航错误:', e); } });
 
     // ── 键盘事件 ──────────────────────────────────────────
     document.addEventListener('keydown', function(e) {
+      try {
       if (e.key === 'ArrowLeft') goTo(WP_CURRENT - 1);
       if (e.key === 'ArrowRight') goTo(WP_CURRENT + 1);
+      } catch(e) { console.error("[壁纸] 键盘错误:", e); }
     });
 
     // ── 下载 ──────────────────────────────────────────────
@@ -339,7 +354,7 @@ var IS_MOBILE = window.innerWidth <= 768;
         var dot = document.createElement('span');
         dot.className = 'wp-dot' + (i === 0 ? ' active' : '');
         dot.dataset.index = i;
-        dot.addEventListener('click', function() { goTo(parseInt(this.dataset.index)); });
+        dot.addEventListener('click', function() { try { goTo(parseInt(this.dataset.index)); } catch(e) { console.error('[壁纸] 圆点错误:', e); } });
         dotsWrap.appendChild(dot);
       }
       info.insertBefore(dotsWrap, info.firstChild);
